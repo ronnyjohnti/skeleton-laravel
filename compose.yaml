@@ -1,0 +1,34 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - db
+    environment:
+      SERVER_NAME: ":8080"
+      FRANKENPHP_CONFIG: |
+        worker /app/frankenphp-worker.php
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/app
+      - caddy_data:/data
+      - caddy_config:/config
+    tty: true
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-corte}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rapido}
+      POSTGRES_DB: ${DB_DATABASE:-corterapido}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  db_data:
